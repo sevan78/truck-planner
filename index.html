@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101c2d">
+<meta name="description" content="Truck Planner, l'assistant du conducteur routier.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>Truck Planner</title>
+<style>
+:root{--navy:#101c2d;--blue:#1976d2;--bg:#f3f6fa;--ink:#172334;--muted:#66758a;--line:#dce4ee;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:var(--navy);color:white;padding:22px 18px 18px;position:sticky;top:0;z-index:3}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;border-radius:13px;background:var(--blue);display:grid;place-items:center;font-size:25px}
+h1{font-size:20px;margin:0;letter-spacing:.5px}header p{margin:3px 0 0;color:#b9c9dc;font-size:13px}
+main{max-width:760px;margin:auto;padding:16px 14px 100px}.welcome{background:linear-gradient(130deg,#14243a,#1c4f83);color:white;padding:20px;border-radius:18px;margin-bottom:16px}
+.welcome h2{margin:0 0 5px;font-size:23px}.welcome p{margin:0;color:#d4e4f5;font-size:14px}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:16px}
+nav button{border:1px solid var(--line);background:white;color:var(--ink);padding:11px 5px;border-radius:12px;font-size:12px;font-weight:650}
+nav button.active{background:var(--blue);color:white;border-color:var(--blue)}
+.panel{display:none}.panel.active{display:block}.card{background:white;border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:13px;box-shadow:0 2px 8px #10243a08}
+h2{font-size:20px;margin:0 0 14px}h3{font-size:16px;margin:0 0 10px}
+label{display:block;font-size:13px;font-weight:650;margin:10px 0 5px}
+input,select{width:100%;padding:12px;border:1px solid #cbd6e2;border-radius:10px;background:white;font:inherit;color:var(--ink)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.btn{border:0;border-radius:11px;background:var(--blue);color:white;font-weight:700;padding:12px 15px;font-size:14px;margin-top:12px;width:100%}.btn.secondary{background:#e8f1fb;color:#175da5}.btn.danger{background:#fff0f0;color:#b42318}
+.small{font-size:12px;color:var(--muted);line-height:1.5}.muted{color:var(--muted)}.statgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#f1f6fc;border-radius:12px;padding:13px}.stat strong{display:block;font-size:21px;color:#175da5}.item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}
+.check{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}.check input{width:19px;height:19px}
+.progress{height:9px;background:#e6edf5;border-radius:10px;overflow:hidden;margin-top:9px}.progress span{display:block;height:100%;background:#1976d2}
+.notice{background:#fff8e6;border:1px solid #f2dfaa;color:#735315;border-radius:12px;padding:12px;font-size:12px;line-height:1.5}
+footer{text-align:center;color:#718096;font-size:12px;padding:18px}
+@media(min-width:650px){nav{grid-template-columns:repeat(8,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="logo">🚛</div><div><h1>TRUCK PLANNER</h1><p>L'assistant du conducteur routier</p></div></div></header>
+<main>
+<section class="welcome"><h2>Bienvenue sur la route.</h2><p>Tes outils de transport au même endroit.</p></section>
+<nav id="nav">
+<button class="active" data-tab="home">🏠<br>Accueil</button><button data-tab="route">🗺️<br>Tournée</button><button data-tab="check">☑️<br>Contrôles</button><button data-tab="hours">⏱️<br>Conduite</button><button data-tab="vehicles">🚚<br>Véhicules</button><button data-tab="service">🔧<br>Entretien</button><button data-tab="quiz">🎓<br>Quiz</button><button data-tab="profile">👤<br>Profil</button>
+</nav>
+<section id="home" class="panel active">
+<div class="card"><h2>Tableau de bord</h2><p class="muted" id="hello">Conducteur routier</p><div class="statgrid"><div class="stat"><strong id="vehicleCount">0</strong>Véhicule(s)</div><div class="stat"><strong id="serviceCount">0</strong>Note(s) d'entretien</div></div></div>
+<div class="card"><h3>Accès rapide</h3><p class="small">Prépare une tournée, effectue tes contrôles et révise les règles du transport routier.</p><button class="btn" onclick="showTab('route')">Préparer une tournée</button></div>
+<div class="notice">Outil d'aide et d'apprentissage. Il ne remplace ni le chronotachygraphe, ni les procédures de ton entreprise, ni les applications de navigation poids lourd.</div>
+</section>
+<section id="route" class="panel"><div class="card"><h2>Préparer une tournée</h2>
+<label>Lieu de départ</label><input id="origin" placeholder="Ex. Chalon-sur-Saône">
+<label>Destination principale</label><input id="destination" placeholder="Ex. Lyon">
+<div class="row"><div><label>Distance estimée (km)</label><input id="km" type="number" min="0" placeholder="150"></div><div><label>Heure de départ</label><input id="departure" type="time" value="06:00"></div></div>
+<label>Temps de conduite estimé (HH:MM)</label><input id="drive" type="text" placeholder="02:00">
+<label>Ajouter une étape / un client</label><div class="row"><input id="stopInput" placeholder="Nom de la ville"><button class="btn" style="margin:0" onclick="addStop()">Ajouter</button></div><div id="stops"></div>
+<button class="btn" onclick="saveRoute()">Enregistrer la tournée</button><div id="routeSummary" class="small" style="margin-top:12px"></div>
+</div></section>
+<section id="check" class="panel"><div class="card"><h2>Contrôle avant départ</h2><p class="small">Checklist indicative à adapter aux consignes de l'entreprise et au véhicule.</p><div id="checks"></div><div class="progress"><span id="checkProgress" style="width:0%"></span></div><p class="small" id="checkCount">0 / 8 vérifications cochées</p><button class="btn secondary" onclick="resetChecks()">Réinitialiser</button></div></section>
+<section id="hours" class="panel"><div class="card"><h2>Temps de conduite</h2><label>Conduite depuis la dernière pause admissible (HH:MM)</label><input id="continuous" type="text" value="00:00" placeholder="03:00"><label>Conduite totale de la journée (HH:MM)</label><input id="daily" type="text" value="00:00" placeholder="07:30"><button class="btn" onclick="calculateHours()">Calculer les repères</button><div id="hoursResult" style="margin-top:14px"></div></div><div class="notice">Repères généraux UE : pause de 45 minutes après 4 h 30 de conduite (fractionnement possible en 15 + 30 minutes, dans cet ordre). Durée journalière habituelle de 9 h, extensible à 10 h deux fois par semaine sous conditions. Les règles comportent des exceptions : vérifie toujours la réglementation applicable et le chronotachygraphe.</div></section>
+<section id="vehicles" class="panel"><div class="card"><h2>Mes véhicules</h2><label>Marque</label><select id="make"><option>DAF</option><option>Renault Trucks</option><option>Volvo</option><option>Mercedes-Benz</option><option>MAN</option><option>Scania</option><option>Iveco</option><option>Autre</option></select><label>Modèle</label><input id="model" placeholder="Ex. XF, T, FH, Actros"><label>Immatriculation du camion</label><input id="plate" placeholder="AA-123-AA"><label>Immatriculation remorque (facultatif)</label><input id="trailer" placeholder="AA-123-AA"><button class="btn" onclick="addVehicle()">Ajouter le véhicule</button><div id="vehicleList"></div></div></section>
+<section id="service" class="panel"><div class="card"><h2>Carnet d'entretien</h2><label>Opération à noter</label><input id="serviceInput" placeholder="Ex. vidange, pneus, contrôle..."><button class="btn" onclick="addService()">Ajouter une note</button><div id="serviceList"></div></div><div class="notice">Pense-bête personnel : ce carnet ne remplace pas le suivi officiel de maintenance ni les alertes constructeur.</div></section>
+<section id="quiz" class="panel"><div class="card"><h2>Quiz transport routier</h2><div id="quizArea"></div></div></section>
+<section id="profile" class="panel"><div class="card"><h2>Mon profil</h2><label>Activité</label><select id="profileSelect" onchange="saveProfile()"><option>Conducteur routier</option><option>Apprenti conducteur</option><option>Conducteur indépendant</option></select><p class="small">Tes données restent enregistrées localement dans ce navigateur sur cet appareil. Elles ne sont pas synchronisées entre appareils.</p><button class="btn secondary" onclick="exportData()">Exporter mes données (JSON)</button><button class="btn danger" onclick="clearData()">Effacer toutes mes données</button></div></section>
+<footer>TRUCK PLANNER · La route, mieux organisée.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem('tp_'+k))??d}catch{return d}};
+const put=(k,v)=>localStorage.setItem('tp_'+k,JSON.stringify(v));
+let stops=get('stops',[]),vehicles=get('vehicles',[]),services=get('services',[]),checked=get('checked',[]),profile=get('profile','Conducteur routier'),quizIndex=0,quizScore=0;
+const checkItems=['État général du camion','Pneumatiques et roues','Feux et clignotants','Niveaux et absence de fuite','Rétroviseurs et visibilité','Attelage et raccordements','État de la remorque','Documents et équipements obligatoires'];
+const questions=[
+{q:'Quelle est la durée de conduite continue maximale avant la pause requise ?',a:['4 heures','4 h 30','5 heures'],c:1,e:'Une pause de 45 minutes est requise après 4 h 30 de conduite, avec fractionnement possible en 15 puis 30 minutes.'},
+{q:'Quel appareil enregistre les temps de conduite et de repos ?',a:['Le GPS','Le chronotachygraphe','Le compteur kilométrique'],c:1,e:'Le chronotachygraphe enregistre les activités du conducteur.'},
+{q:'Que faut-il contrôler avant le départ ?',a:['Uniquement le carburant','L’état général et les équipements de sécurité','Seulement les rétroviseurs'],c:1,e:'Les vérifications portent notamment sur pneus, feux, niveaux, attelage, équipements et documents.'}
+];
+function showTab(tab){document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===tab));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+function addStop(){let v=$('stopInput').value.trim();if(!v)return;stops.push(v);put('stops',stops);$('stopInput').value='';renderStops()}
+function renderStops(){$('stops').innerHTML=stops.map((s,i)=>`<div class="item"><span>${i+1}. ${escapeHtml(s)}</span><button class="btn secondary" style="width:auto;margin:0;padding:7px 10px" onclick="removeStop(${i})">Retirer</button></div>`).join('')}
+function removeStop(i){stops.splice(i,1);put('stops',stops);renderStops()}
+function saveRoute(){let r={origin:$('origin').value,destination:$('destination').value,km:$('km').value,departure:$('departure').value,drive:$('drive').value,stops};put('route',r);$('routeSummary').textContent=`Tournée enregistrée : ${r.origin||'Départ non renseigné'} → ${r.destination||'Destination non renseignée'} · ${r.km||'—'} km · départ ${r.departure||'—'} · conduite estimée ${r.drive||'—'}. Durée de chargement, déchargement, pauses, trafic et retour non calculés.`}
+function renderChecks(){$('checks').innerHTML=checkItems.map((x,i)=>`<label class="check"><input type="checkbox" ${checked.includes(i)?'checked':''} onchange="toggleCheck(${i},this.checked)"><span>${x}</span></label>`).join('');updateProgress()}
+function toggleCheck(i,on){checked=on?[...new Set([...checked,i])]:checked.filter(x=>x!==i);put('checked',checked);updateProgress()}
+function updateProgress(){let n=checked.length;$('checkProgress').style.width=(n/checkItems.length*100)+'%';$('checkCount').textContent=`${n} / ${checkItems.length} vérifications cochées`}
+function resetChecks(){checked=[];put('checked',checked);renderChecks()}
+function parseTime(s){let m=/^(\d{1,2}):([0-5]\d)$/.exec(s.trim());return m?Number(m[1])*60+Number(m[2]):null}
+function calculateHours(){let c=parseTime($('continuous').value),d=parseTime($('daily').value);if(c===null||d===null){$('hoursResult').textContent='Format attendu : HH:MM (ex. 03:15).';return}let rem=Math.max(0,270-c),dailyRem=Math.max(0,540-d);$('hoursResult').innerHTML=`<div class="statgrid"><div class="stat"><strong>${Math.floor(rem/60)} h ${rem%60} min</strong>Avant le seuil de 4 h 30</div><div class="stat"><strong>${Math.floor(dailyRem/60)} h ${dailyRem%60} min</strong>Avant 9 h de conduite journalière</div></div><p class="small">${c>=270?'Le seuil de 4 h 30 est atteint : la pause requise doit être prise avant de reprendre.':'Ces repères sont indicatifs et ne remplacent pas le chronotachygraphe.'}</p>`}
+function addVehicle(){let plate=$('plate').value.trim().toUpperCase(),model=$('model').value.trim();if(!plate||!model){alert('Renseigne au minimum le modèle et l’immatriculation.');return}vehicles.push({make:$('make').value,model,plate,trailer:$('trailer').value.trim().toUpperCase()});put('vehicles',vehicles);$('plate').value='';$('model').value='';$('trailer').value='';renderVehicles()}
+function renderVehicles(){$('vehicleList').innerHTML=vehicles.map((v,i)=>`<div class="item"><span><b>${escapeHtml(v.make)} ${escapeHtml(v.model)}</b><br><span class="small">Tracteur : ${escapeHtml(v.plate)}${v.trailer?' · Remorque : '+escapeHtml(v.trailer):''}</span></span><button class="btn secondary" style="width:auto;margin:0" onclick="removeVehicle(${i})">Supprimer</button></div>`).join('');$('vehicleCount').textContent=vehicles.length}
+function removeVehicle(i){vehicles.splice(i,1);put('vehicles',vehicles);renderVehicles()}
+function addService(){let v=$('serviceInput').value.trim();if(!v)return;services.unshift({text:v,date:new Date().toLocaleDateString('fr-FR')});put('services',services);$('serviceInput').value='';renderServices()}
+function renderServices(){$('serviceList').innerHTML=services.map((s,i)=>`<div class="item"><span>${escapeHtml(s.text)}<br><span class="small">${s.date}</span></span><button class="btn secondary" style="width:auto;margin:0" onclick="removeService(${i})">Supprimer</button></div>`).join('');$('serviceCount').textContent=services.length}
+function removeService(i){services.splice(i,1);put('services',services);renderServices()}
+function renderQuiz(){if(quizIndex>=questions.length){$('quizArea').innerHTML=`<h3>Quiz terminé !</h3><p>Score : <b>${quizScore} / ${questions.length}</b></p><button class="btn" onclick="quizIndex=0;quizScore=0;renderQuiz()">Recommencer</button>`;return}let q=questions[quizIndex];$('quizArea').innerHTML=`<p class="small">Question ${quizIndex+1} sur ${questions.length}</p><h3>${q.q}</h3>${q.a.map((a,i)=>`<button class="btn secondary" onclick="answerQuiz(${i})">${a}</button>`).join('')}`}
+function answerQuiz(i){let q=questions[quizIndex];if(i===q.c)quizScore++;alert((i===q.c?'Bonne réponse ! ':'Pas tout à fait. ')+q.e);quizIndex++;renderQuiz()}
+function saveProfile(){profile=$('profileSelect').value;put('profile',profile);$('hello').textContent=profile}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function exportData(){let data={route:get('route',{}),stops,vehicles,services,checked,profile};let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='truck-planner-donnees.json';a.click();URL.revokeObjectURL(a.href)}
+function clearData(){if(!confirm('Effacer toutes les données enregistrées sur cet appareil ?'))return;Object.keys(localStorage).filter(k=>k.startsWith('tp_')).forEach(k=>localStorage.removeItem(k));location.reload()}
+function loadRoute(){let r=get('route',null);if(!r)return;$('origin').value=r.origin||'';$('destination').value=r.destination||'';$('km').value=r.km||'';$('departure').value=r.departure||'06:00';$('drive').value=r.drive||'';$('routeSummary').textContent=`Dernière tournée enregistrée : ${r.origin||'—'} → ${r.destination||'—'} · ${r.km||'—'} km`; }
+$('profileSelect').value=profile;$('hello').textContent=profile;renderStops();renderChecks();renderVehicles();renderServices();renderQuiz();loadRoute();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
